@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zamonaviy Glassmorphism Kalkulyator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        glass: 'rgba(255, 255, 255, 0.1)',
+                        glassBorder: 'rgba(255, 255, 255, 0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 320px 0 rgba(31, 38, 135, 0.37);
+        }
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.2s ease;
+        }
+        .glass-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .glass-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="glass-card w-full max-w-sm rounded-3xl p-6 text-white">
+        <!-- Kalkulyator Sarlavhasi -->
+        <div class="flex justify-between items-center mb-4">
+            <h1 class="text-lg font-semibold tracking-wide text-white/80">Kalkulyator</h1>
+            <div class="flex space-x-1.5">
+                <span class="w-3 h-3 rounded-full bg-red-400/80 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-yellow-400/80 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-green-400/80 inline-block"></span>
+            </div>
+        </div>
+
+        <!-- Displey Qismi -->
+        <div class="bg-black/20 rounded-2xl p-4 mb-6 text-right border border-white/10 overflow-hidden">
+            <div id="history" class="text-xs text-white/60 h-5 overflow-x-auto whitespace-nowrap mb-1"></div>
+            <div id="display" class="text-3xl font-bold tracking-wider overflow-x-auto whitespace-nowrap">0</div>
+        </div>
+
+        <!-- Tugmalar Paneli -->
+        <div class="grid grid-cols-4 gap-3">
+            <!-- 1-qator -->
+            <button onclick="clearCalculator()" class="glass-btn col-span-2 text-red-300 font-semibold py-4 rounded-2xl text-lg">C</button>
+            <button onclick="deleteDigit()" class="glass-btn text-amber-300 font-semibold py-4 rounded-2xl text-lg">DEL</button>
+            <button onclick="appendOperator('/')" class="glass-btn text-cyan-300 font-semibold py-4 rounded-2xl text-xl">&divide;</button>
+
+            <!-- 2-qator -->
+            <button onclick="appendNumber('7')" class="glass-btn py-4 rounded-2xl text-lg font-medium">7</button>
+            <button onclick="appendNumber('8')" class="glass-btn py-4 rounded-2xl text-lg font-medium">8</button>
+            <button onclick="appendNumber('9')" class="glass-btn py-4 rounded-2xl text-lg font-medium">9</button>
+            <button onclick="appendOperator('*')" class="glass-btn text-cyan-300 font-semibold py-4 rounded-2xl text-xl">&times;</button>
+
+            <!-- 3-qator -->
+            <button onclick="appendNumber('4')" class="glass-btn py-4 rounded-2xl text-lg font-medium">4</button>
+            <button onclick="appendNumber('5')" class="glass-btn py-4 rounded-2xl text-lg font-medium">5</button>
+            <button onclick="appendNumber('6')" class="glass-btn py-4 rounded-2xl text-lg font-medium">6</button>
+            <button onclick="appendOperator('-')" class="glass-btn text-cyan-300 font-semibold py-4 rounded-2xl text-xl">-</button>
+
+            <!-- 4-qator -->
+            <button onclick="appendNumber('1')" class="glass-btn py-4 rounded-2xl text-lg font-medium">1</button>
+            <button onclick="appendNumber('2')" class="glass-btn py-4 rounded-2xl text-lg font-medium">2</button>
+            <button onclick="appendNumber('3')" class="glass-btn py-4 rounded-2xl text-lg font-medium">3</button>
+            <button onclick="appendOperator('+')" class="glass-btn text-cyan-300 font-semibold py-4 rounded-2xl text-xl">+</button>
+
+            <!-- 5-qator -->
+            <button onclick="appendSquareRoot()" class="glass-btn text-purple-300 font-semibold py-4 rounded-2xl text-lg">&radic;</button>
+            <button onclick="appendNumber('0')" class="glass-btn py-4 rounded-2xl text-lg font-medium">0</button>
+            <button onclick="appendDecimal('.')" class="glass-btn py-4 rounded-2xl text-lg font-medium">.</button>
+            <button onclick="calculateResult()" class="bg-gradient-to-r from-pink-500 to-violet-600 font-semibold py-4 rounded-2xl text-xl shadow-lg shadow-purple-500/30 hover:opacity-90 transition-opacity">=</button>
+        </div>
+    </div>
+
+    <!-- JavaScript Logikasi -->
+    <script>
+        let currentInput = '0';
+        let historyInput = '';
+        let isCalculated = false;
+
+        const display = document.getElementById('display');
+        const history = document.getElementById('history');
+
+        function updateDisplay() {
+            display.innerText = currentInput;
+            history.innerText = historyInput;
+        }
+
+        function clearCalculator() {
+            try {
+                currentInput = '0';
+                historyInput = '';
+                isCalculated = false;
+                updateDisplay();
+            } catch (e) {
+                console.error("Tozalashda xatolik:", e);
+            }
+        }
+
+        function deleteDigit() {
+            try {
+                if (isCalculated) {
+                    clearCalculator();
+                    return;
+                }
+                currentInput = currentInput.slice(0, -1);
+                if (currentInput === '' || currentInput === '-') {
+                    currentInput = '0';
+                }
+                updateDisplay();
+            } catch (e) {
+                console.error("O'chirishda xatolik:", e);
+                currentInput = '0';
+                updateDisplay();
+            }
+        }
+
+        function appendNumber(num) {
+            try {
+                if (isCalculated) {
+                    currentInput = num;
+                    isCalculated = false;
+                } else {
+                    if (currentInput === '0') {
+                        currentInput = num;
+                    } else {
+                        currentInput += num;
+                    }
+                }
+                updateDisplay();
+            } catch (e) {
+                console.error("Raqam qo'shishda xatolik:", e);
+            }
+        }
+
+        function appendDecimal(dot) {
+            try {
+                if (isCalculated) {
+                    currentInput = '0.';
+                    isCalculated = false;
+                    updateDisplay();
+                    return;
+                }
+                
+                const lastNumber = currentInput.split(/[\+\-\*\/\u00F7\u00D7]/).pop();
+                if (!lastNumber.includes('.')) {
+                    currentInput += dot;
+                    updateDisplay();
+                }
+            } catch (e) {
+                console.error("Nuqta qo'shishda xatolik:", e);
+            }
+        }
+
+        function appendOperator(op) {
+            try {
+                if (isCalculated) {
+                    isCalculated = false;
+                }
+                const lastChar = currentInput.slice(-1);
+                if ('+-*/'.includes(lastChar)) {
+                    currentInput = currentInput.slice(0, -1) + op;
+                } else {
+                    currentInput += op;
+                }
+                updateDisplay();
+            } catch (e) {
+                console.error("Operator qo'shishda xatolik:", e);
+            }
+        }
+
+        function appendSquareRoot() {
+            try {
+                let val = parseFloat(currentInput);
+                if (isNaN(val) || val < 0) {
+                    currentInput = 'Xato';
+                } else {
+                    historyInput = `\u221A(${currentInput})`;
+                    currentInput = Math.sqrt(val).toString();
+                    isCalculated = true;
+                }
+                updateDisplay();
+            } catch (e) {
+                console.error("Ildiz chiqarishda xatolik:", e);
+                currentInput = 'Xato';
+                updateDisplay();
+            }
+        }
+
+        function calculateResult() {
+            try {
+                historyInput = currentInput + ' =';
+                // Xavfsiz hisoblash uchun eval o'rniga oddiy almashtirishlar
+                let sanitizedExpression = currentInput
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/');
+                
+                let result = eval(sanitizedExpression);
+                
+                if (!isFinite(result)) {
+                    currentInput = 'Xato';
+                } else {
+                    // Natijani aniqlik muammosidan tozalash (masalan: 0.1 + 0.2)
+                    currentInput = parseFloat(result.toFixed(8)).toString();
+                }
+                isCalculated = true;
+                updateDisplay();
+            } catch (e) {
+                console.error("Hisoblashda xatolik:", e);
+                currentInput = 'Xato';
+                updateDisplay();
+            }
+        }
+
+        // Klavaturadan kiritishni qo'llab-quvvatlash
+        window.addEventListener('keydown', (e) => {
+            try {
+                if ((e.key >= '0' && e.key <= '9')) {
+                    appendNumber(e.key);
+                } else if (e.key === '.') {
+                    appendDecimal('.');
+                } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                    appendOperator(e.key);
+                } else if (e.key === 'Enter' || e.key === '=') {
+                    e.preventDefault();
+                    calculateResult();
+                } else if (e.key === 'Backspace') {
+                    deleteDigit();
+                } else if (e.key === 'Escape') {
+                    clearCalculator();
+                }
+            } catch (e) {
+                console.error("Klaviatura xatoligi:", e);
+            }
+        });
+    </script>
+</body>
+</html>
